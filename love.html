@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Honey Bunch 🍯</title>
+    <style>
+        body, html {
+            background: #fff0f3;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.3);
+            text-align: center;
+            width: 80%;
+            max-width: 300px;
+            transition: opacity 1s ease;
+        }
+
+        h1 { color: #ff4d6d; font-size: 1.8rem; margin: 0 0 10px 0; }
+        p { color: #ff85a1; margin: 0 0 20px 0; font-weight: bold; }
+
+        /* Heart Container */
+        #final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            /* Combined translate and initial scale/rotate */
+            transform: translate(-50%, -50%) rotate(-45deg) scale(0);
+            width: 200px;
+            height: 200px;
+            background: #ff4d6d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            z-index: 200;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center;
+        }
+
+        /* The two rounded tops of the heart */
+        #final-message::before,
+        #final-message::after {
+            content: "";
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: #ff4d6d;
+            border-radius: 50%;
+        }
+
+        #final-message::before { top: -100px; left: 0; }
+        #final-message::after { left: 100px; top: 0; }
+
+        /* Beat Animation */
+        @keyframes heartBeat {
+            0% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+            25% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.1); }
+            50% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+            75% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.1); }
+            100% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+        }
+
+        /* Show the heart and start beating */
+        #final-message.show { 
+            transform: translate(-50%, -50%) rotate(-45deg) scale(1);
+            animation: heartBeat 1.2s infinite ease-in-out;
+            animation-delay: 0.8s; /* Wait for the pop-in transition to finish */
+        }
+
+        .heart-text {
+            transform: rotate(45deg);
+            z-index: 210;
+            font-size: 1.2rem;
+            padding: 10px;
+            line-height: 1.4;
+        }
+
+        .emoji {
+            position: absolute;
+            bottom: -100px;
+            font-size: 2.5rem;
+            user-select: none;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; }
+        }
+
+        audio { width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="card" id="loveCard">
+            <h1>I Love You Sharuuu! </h1>
+            <p>Press Play, My Honey Bunch</p>
+            <audio id="loveSong" controls>
+                <source src="music.mp3" type="audio/mpeg">
+            </audio>
+             <p>Truly, madly, yours, always</p>
+        </div>
+    </div>
+
+    <div id="final-message">
+        <div class="heart-text"> I love you pumpkin😘😘😘😘😘😘</div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('loveSong');
+        const card = document.getElementById('loveCard');
+        const finalMsg = document.getElementById('final-message');
+
+        const lyricEvents = [
+            { time: 1,  emoji: '🍯' }, { time: 4,  emoji: '🍭' },
+            { time: 6,  emoji: '🎃' }, { time: 8,  emoji: '🥧' },
+            { time: 10, emoji: '🧁' }, { time: 12, emoji: '🍬' },
+            { time: 14, emoji: '💌' }, { time: 16, emoji: '🍎' },
+            { time: 18, emoji: '💖' }, { time: 22, emoji: '🌹' },
+            { time: 26, emoji: '💋' }
+        ];
+
+        let lastTime = -1;
+
+        audio.addEventListener('timeupdate', () => {
+            const currentTime = Math.floor(audio.currentTime);
+            if (currentTime !== lastTime) {
+                const event = lyricEvents.find(e => e.time === currentTime);
+                if (event) {
+                    for(let i = 0; i < 15; i++) {
+                        setTimeout(() => spawnEmoji(event.emoji), i * 100);
+                    }
+                }
+                lastTime = currentTime;
+            }
+        });
+
+        audio.onended = function() {
+            card.style.opacity = '0';
+            setTimeout(() => {
+                card.style.display = 'none';
+                finalMsg.classList.add('show');
+                
+                for(let i = 0; i < 50; i++) {
+                    setTimeout(() => spawnEmoji('💖'), i * 80);
+                }
+            }, 1000);
+        };
+
+        function spawnEmoji(text) {
+            const el = document.createElement('div');
+            el.className = 'emoji';
+            el.innerHTML = text;
+            el.style.left = Math.random() * 95 + 'vw';
+            const duration = 3 + Math.random() * 3;
+            el.style.animation = `floatUp ${duration}s linear forwards`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), duration * 1000);
+        }
+
+        setInterval(() => {
+            if (!audio.paused) spawnEmoji('❤️');
+        }, 600);
+    </script>
+</body>
+</html>
